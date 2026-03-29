@@ -24,17 +24,45 @@ const CalendarScreen = () => {
 
     const habitCompletions = completedHabits[selectedHabit] || {};
     const markedDates = {};
-
-    // 标记完成的日期
-    Object.keys(habitCompletions).forEach(date => {
-      if (habitCompletions[date]) {
-        markedDates[date] = {
-          marked: true,
-          dotColor: '#4CAF50',
-          selected: date === selectedDate
-        };
+    const habit = habits.find(h => h.id === selectedHabit);
+    
+    if (habit) {
+      // 计算从创建日期到今天的所有日期
+      const startDate = new Date(habit.createdAt);
+      const today = new Date();
+      
+      // 标记完成的日期和未完成的日期
+      for (let d = new Date(startDate); d <= today; d.setDate(d.getDate() + 1)) {
+        const dateString = d.toISOString().split('T')[0];
+        const isCompleted = habitCompletions[dateString] || false;
+        
+        if (isCompleted) {
+          markedDates[dateString] = {
+            marked: true,
+            dotColor: '#4CAF50',
+            selected: dateString === selectedDate
+          };
+        } else {
+          // 标记未完成的日期
+          markedDates[dateString] = {
+            marked: true,
+            dotColor: '#f44336',
+            selected: dateString === selectedDate
+          };
+        }
       }
-    });
+    } else {
+      // 标记完成的日期
+      Object.keys(habitCompletions).forEach(date => {
+        if (habitCompletions[date]) {
+          markedDates[date] = {
+            marked: true,
+            dotColor: '#4CAF50',
+            selected: date === selectedDate
+          };
+        }
+      });
+    }
 
     // 标记当前选中的日期
     if (selectedDate) {
@@ -46,7 +74,7 @@ const CalendarScreen = () => {
     }
 
     return markedDates;
-  }, [selectedHabit, selectedDate, completedHabits]);
+  }, [selectedHabit, selectedDate, completedHabits, habits]);
 
   // 处理日期选择
   const handleDayPress = (day) => {
