@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, SafeAreaView } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, SafeAreaView, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { HabitContext } from '../context/HabitContext';
 
@@ -9,10 +9,29 @@ const HomeScreen = ({ navigation }) => {
     toggleHabitCompletion, 
     isHabitCompleted, 
     getStreakDays,
-    getCompletionRate 
+    getCompletionRate,
+    deleteHabit
   } = useContext(HabitContext);
 
   const today = new Date();
+
+  const handleDeleteHabit = (habitId, habitName) => {
+    Alert.alert(
+      '删除习惯',
+      `确定要删除习惯"${habitName}"吗？`,
+      [
+        { text: '取消', style: 'cancel' },
+        {
+          text: '删除',
+          style: 'destructive',
+          onPress: () => {
+            deleteHabit(habitId);
+          },
+        },
+      ],
+      { cancelable: true }
+    );
+  };
 
   const renderHabitItem = ({ item }) => {
     const completed = isHabitCompleted(item.id, today);
@@ -20,25 +39,35 @@ const HomeScreen = ({ navigation }) => {
     const completionRate = getCompletionRate(item.id);
 
     return (
-      <TouchableOpacity 
-        style={styles.habitItem} 
-        onPress={() => navigation.navigate('HabitDetail', { habitId: item.id })} 
-      >
-        <View style={styles.habitInfo}>
-          <Text style={styles.habitName}>{item.name}</Text>
-          <Text style={styles.habitFrequency}>{item.frequency === 'daily' ? '每日' : '每周'}习惯</Text>
-          <View style={styles.habitStats}>
-            <Text style={styles.statText}>连续 {streakDays} 天</Text>
-            <Text style={styles.statText}>完成率 {completionRate}%</Text>
-          </View>
-        </View>
+      <View style={styles.habitItem}>
         <TouchableOpacity 
-          style={[styles.checkButton, completed && styles.checkButtonCompleted]} 
-          onPress={() => toggleHabitCompletion(item.id, today)}
+          style={styles.habitInfoContainer}
+          onPress={() => navigation.navigate('HabitDetail', { habitId: item.id })} 
         >
-          {completed && <Ionicons name="checkmark" size={24} color="white" />}
+          <View style={styles.habitInfo}>
+            <Text style={styles.habitName}>{item.name}</Text>
+            <Text style={styles.habitFrequency}>{item.frequency === 'daily' ? '每日' : '每周'}习惯</Text>
+            <View style={styles.habitStats}>
+              <Text style={styles.statText}>连续 {streakDays} 天</Text>
+              <Text style={styles.statText}>完成率 {completionRate}%</Text>
+            </View>
+          </View>
         </TouchableOpacity>
-      </TouchableOpacity>
+        <View style={styles.habitActions}>
+          <TouchableOpacity 
+            style={[styles.checkButton, completed && styles.checkButtonCompleted]} 
+            onPress={() => toggleHabitCompletion(item.id, today)}
+          >
+            {completed && <Ionicons name="checkmark" size={24} color="white" />}
+          </TouchableOpacity>
+          <TouchableOpacity 
+            style={styles.deleteButton} 
+            onPress={() => handleDeleteHabit(item.id, item.name)}
+          >
+            <Ionicons name="trash-outline" size={20} color="#f44336" />
+          </TouchableOpacity>
+        </View>
+      </View>
     );
   };
 
@@ -120,8 +149,19 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 2,
   },
+  habitInfoContainer: {
+    flex: 1,
+  },
   habitInfo: {
     flex: 1,
+  },
+  habitActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  deleteButton: {
+    padding: 8,
   },
   habitName: {
     fontSize: 18,
