@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { AuthContext } from '../context/AuthContext';
 
 const ProfileScreen = ({ navigation }) => {
+  const { currentUser, logout } = useContext(AuthContext);
+
   const menuItems = [
     {
       id: 'settings',
@@ -24,6 +27,12 @@ const ProfileScreen = ({ navigation }) => {
     },
   ];
 
+  const handleLogout = () => {
+    if (window.confirm('确定要退出登录吗？')) {
+      logout();
+    }
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -39,8 +48,8 @@ const ProfileScreen = ({ navigation }) => {
               style={styles.avatar}
             />
           </View>
-          <Text style={styles.userName}>用户</Text>
-          <Text style={styles.userEmail}>user@example.com</Text>
+          <Text style={styles.userName}>{currentUser?.username || '用户'}</Text>
+          <Text style={styles.userEmail}>用户ID: {currentUser?.id || '未登录'}</Text>
         </View>
 
         {/* 统计概览 */}
@@ -77,7 +86,7 @@ const ProfileScreen = ({ navigation }) => {
         </View>
 
         {/* 退出登录 */}
-        <TouchableOpacity style={styles.logoutButton}>
+        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
           <Text style={styles.logoutText}>退出登录</Text>
         </TouchableOpacity>
       </ScrollView>

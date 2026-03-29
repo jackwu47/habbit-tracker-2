@@ -1,32 +1,47 @@
-import React, { createContext, useState, useEffect } from 'react';
+import React, { createContext, useState, useEffect, useContext } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AuthContext } from './AuthContext';
 
 // 创建上下文
 export const HabitContext = createContext();
 
 // 上下文提供者组件
 export const HabitProvider = ({ children }) => {
+  const { currentUser, isLoading: isAuthLoading } = useContext(AuthContext);
   const [habits, setHabits] = useState([]);
   const [completedHabits, setCompletedHabits] = useState({});
   const [isLoading, setIsLoading] = useState(true);
 
   // 从本地存储加载数据
   useEffect(() => {
-    loadData();
-  }, []);
+    if (!isAuthLoading && currentUser) {
+      loadData();
+    } else if (!currentUser) {
+      // 当用户未登录时，清空数据
+      setHabits([]);
+      setCompletedHabits({});
+      setIsLoading(false);
+    }
+  }, [currentUser, isAuthLoading]);
 
   // 加载数据
   const loadData = async () => {
+    if (!currentUser) return;
+
     try {
-      const habitsData = await AsyncStorage.getItem('habits');
-      const completedData = await AsyncStorage.getItem('completedHabits');
+      const habitsData = await AsyncStorage.getItem(`habits_${currentUser.id}`);
+      const completedData = await AsyncStorage.getItem(`completedHabits_${currentUser.id}`);
 
       if (habitsData) {
         setHabits(JSON.parse(habitsData));
+      } else {
+        setHabits([]);
       }
 
       if (completedData) {
         setCompletedHabits(JSON.parse(completedData));
+      } else {
+        setCompletedHabits({});
       }
     } catch (error) {
       console.error('Error loading data:', error);
@@ -37,9 +52,11 @@ export const HabitProvider = ({ children }) => {
 
   // 保存数据
   const saveData = async () => {
+    if (!currentUser) return;
+
     try {
-      await AsyncStorage.setItem('habits', JSON.stringify(habits));
-      await AsyncStorage.setItem('completedHabits', JSON.stringify(completedHabits));
+      await AsyncStorage.setItem(`habits_${currentUser.id}`, JSON.stringify(habits));
+      await AsyncStorage.setItem(`completedHabits_${currentUser.id}`, JSON.stringify(completedHabits));
     } catch (error) {
       console.error('Error saving data:', error);
     }
@@ -47,10 +64,10 @@ export const HabitProvider = ({ children }) => {
 
   // 当数据变化时保存
   useEffect(() => {
-    if (!isLoading) {
+    if (!isLoading && currentUser) {
       saveData();
     }
-  }, [habits, completedHabits, isLoading]);
+  }, [habits, completedHabits, isLoading, currentUser]);
 
   // 创建习惯
   const createHabit = (habit) => {
