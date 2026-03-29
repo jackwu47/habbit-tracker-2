@@ -1,5 +1,5 @@
-import React, { useContext, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import React, { useContext, useState, useMemo } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Calendar, LocaleConfig } from 'react-native-calendars';
 import { HabitContext } from '../context/HabitContext';
 
@@ -18,8 +18,8 @@ const CalendarScreen = () => {
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [selectedHabit, setSelectedHabit] = useState(habits[0]?.id || null);
 
-  // 生成日历标记
-  const getMarkedDates = () => {
+  // 生成日历标记（使用useMemo缓存结果）
+  const markedDates = useMemo(() => {
     if (!selectedHabit) return {};
 
     const habitCompletions = completedHabits[selectedHabit] || {};
@@ -46,7 +46,7 @@ const CalendarScreen = () => {
     }
 
     return markedDates;
-  };
+  }, [selectedHabit, selectedDate, completedHabits]);
 
   // 处理日期选择
   const handleDayPress = (day) => {
@@ -92,7 +92,7 @@ const CalendarScreen = () => {
         <View style={styles.calendarContainer}>
           <Calendar
             onDayPress={handleDayPress}
-            markedDates={getMarkedDates()}
+            markedDates={markedDates}
             theme={{
               selectedDayBackgroundColor: '#4CAF50',
               todayTextColor: '#4CAF50',
