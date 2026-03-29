@@ -16,21 +16,10 @@ const HomeScreen = ({ navigation }) => {
   const today = new Date();
 
   const handleDeleteHabit = (habitId, habitName) => {
-    Alert.alert(
-      '删除习惯',
-      `确定要删除习惯"${habitName}"吗？`,
-      [
-        { text: '取消', style: 'cancel' },
-        {
-          text: '删除',
-          style: 'destructive',
-          onPress: () => {
-            deleteHabit(habitId);
-          },
-        },
-      ],
-      { cancelable: true }
-    );
+    // 在Web环境中使用浏览器的confirm对话框
+    if (window.confirm(`确定要删除习惯"${habitName}"吗？`)) {
+      deleteHabit(habitId);
+    }
   };
 
   const renderHabitItem = ({ item }) => {
